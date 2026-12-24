@@ -1,0 +1,509 @@
+* { box-sizing: border-box; }
+
+:root {
+  --bg: #fbfaf7;
+  --surface: #ffffff;
+  --ink: #1f2937;
+  --muted: #6b7280;
+  --accent: #2563eb;
+  --line: #e5e7eb;
+  --fs: 19px;
+  --lh: 1.7;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.5;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ---------- Top bar ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  transition: transform 0.2s ease;
+}
+body.hide-top .topbar { transform: translateY(-100%); }
+.brand { font-weight: 700; font-size: 16px; }
+.actions { display: flex; gap: 6px; }
+
+.btn {
+  font: inherit;
+  font-size: 14px;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 36px;
+}
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.btn.small { padding: 5px 10px; min-height: 30px; font-size: 13px; }
+
+.icon {
+  border: none;
+  background: none;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--muted);
+  padding: 0 4px;
+}
+
+/* ---------- Reader ---------- */
+#reader {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 18px 16px 90px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: var(--fs);
+  line-height: var(--lh);
+}
+#reader p { margin: 0 0 1em; }
+.empty { color: var(--muted); font-family: system-ui, sans-serif; text-align: center; margin-top: 40px; }
+
+.word { cursor: pointer; border-radius: 3px; }
+.word:hover { background: #dbeafe; }
+.word.saved { text-decoration: underline dotted #db2777; }
+
+#reader.pdf-mode { max-width: none; padding: 8px 0 90px; font-family: inherit; }
+.pdf-page {
+  position: relative;
+  margin: 0 auto 14px;
+  background: #fff;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.12);
+}
+.pdf-page canvas { display: block; }
+.text-layer { position: absolute; inset: 0; }
+.word-hit {
+  position: absolute;
+  color: transparent;
+  white-space: pre;
+  cursor: pointer;
+  overflow: hidden;
+  font-family: sans-serif;
+  border-radius: 2px;
+  overflow: visible;
+}
+.word-hit:hover, .word-hit:focus { background: rgba(37, 99, 235, 0.18); outline: none; }
+.word-hit.speaking { background: rgba(253, 224, 71, 0.55); color: transparent; }
+
+/* ---------- Floating controls ---------- */
+.listen {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  z-index: 6;
+  padding: 9px 16px;
+  border: none;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+.badge {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  bottom: 14px;
+  z-index: 6;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 13px;
+  color: var(--muted);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+.focus-band {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 38%;
+  height: 72px;
+  pointer-events: none;
+  border-top: 1px solid rgba(37, 99, 235, 0.35);
+  border-bottom: 1px solid rgba(37, 99, 235, 0.35);
+  box-shadow: 0 0 0 100vmax rgba(31, 41, 55, 0.28);
+  z-index: 3;
+}
+
+.banner {
+  position: fixed;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, calc(100% - 24px));
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  justify-content: space-between;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+  font-size: 14px;
+  z-index: 4;
+}
+
+/* ---------- Modal (one for everything) ---------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: rgba(0, 0, 0, 0.2);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.modal[hidden] { display: none; }
+.sheet {
+  width: min(520px, 100%);
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -6px 30px rgba(0, 0, 0, 0.2);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@media (min-width: 700px) {
+  .modal { align-items: center; }
+  .sheet { border-radius: 16px; max-height: 75vh; }
+}
+.sheet-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px 6px;
+  font-size: 18px;
+}
+#modalBody {
+  padding: 4px 16px 18px;
+  overflow: auto;
+  font-size: 15px;
+}
+
+/* Word meaning view */
+.word-title { font-size: 22px; font-weight: 700; }
+.phonetic { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+.row { display: grid; grid-template-columns: 96px 1fr; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.row .label { color: var(--muted); font-size: 13px; padding-top: 2px; }
+.row .value { font-size: 16px; }
+.row .value.urdu { direction: rtl; text-align: right; font-size: 18px; }
+.section-title { margin: 14px 0 4px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.pos { font-style: italic; color: var(--muted); margin-top: 8px; }
+#modalBody ol { padding-left: 20px; margin: 4px 0 8px; }
+#modalBody li { margin-bottom: 4px; }
+.save-row { margin-top: 14px; }
+.save-row .btn { width: 100%; padding: 10px; font-size: 15px; }
+
+/* Glossary view */
+.gloss-list { list-style: none; padding: 0; margin: 0; }
+.gloss-list li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.gloss-word { font-weight: 700; font-size: 16px; }
+.gloss-meta { color: var(--muted); font-size: 14px; margin: 2px 0 6px; }
+.gloss-urdu { direction: rtl; text-align: right; font-size: 16px; margin-bottom: 6px; }
+
+/* Settings view */
+.setting { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.setting:last-child { border-bottom: none; }
+.setting .name { font-size: 15px; }
+.setting .group { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+
+/* Paste view */
+#pasteArea {
+  width: 100%;
+  min-height: 200px;
+  font: inherit;
+  font-size: 15px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  resize: vertical;
+}
+.paste-actions { display: flex; justify-content: flex-end; margin-top: 10px; }
+
+.hint { color: var(--muted); font-size: 14px; }
+
+/* ---------- Themes (colours come from these variables) ---------- */
+body.theme-sepia {
+  --bg: #f4ecd8;
+  --surface: #fbf6ea;
+  --ink: #3b2f1e;
+  --line: #e2d6b8;
+  --muted: #7a6a4f;
+  color: var(--ink);
+}
+body.theme-sepia .pdf-page canvas { filter: sepia(0.35) contrast(0.95); }
+
+body.theme-dark {
+  --bg: #161616;
+  --surface: #242424;
+  --ink: #e8e8e8;
+  --line: #3a3a3a;
+  --muted: #9ca3af;
+  color: var(--ink);
+}
+body.theme-dark .pdf-page { background: #111; }
+body.theme-dark .pdf-page canvas { filter: invert(0.9) hue-rotate(180deg); }
+body.theme-dark .word:hover { background: #1e3a8a; }
+body.theme-dark .listen { background: #e8e8e8; color: #111; }
+body.theme-dark #pasteArea { background: #1c1c1c; color: #eee; }
+
+/* Reading log */
+.log-item { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.context { font-family: Georgia, serif; font-style: italic; color: var(--ink); opacity: 0.85; margin-top: 4px; font-size: 14px; }
+
+.web-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.web-links .btn { text-decoration: none; }
+.save-input { width: 100%; padding: 10px; margin: 10px 0; font-size: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); box-sizing: border-box; }
+
+/* Word marks on the PDF page */
+.word-hit .mark-tag {
+  position: absolute;
+  left: 0;
+  top: 1.5em;
+  width: max-content;
+  max-width: 280px;
+  white-space: normal;
+  font-family: sans-serif;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #1f2937;
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  padding: 5px 8px;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  pointer-events: none;
+  z-index: 4;
+}
+.mark-row { display: flex; gap: 8px; margin-top: 14px; }
+.mark-row .btn { flex: 1; padding: 10px; }
+
+/* First-time walkthrough */
+#coachSpot {
+  position: fixed;
+  border-radius: 10px;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  z-index: 60;
+  display: none;
+  transition: all 0.2s ease;
+}
+#coachCard {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  width: min(92vw, 380px);
+  box-sizing: border-box;
+  padding: 18px 18px 16px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+  z-index: 61;
+}
+#coachCard h3 { margin: 2px 0 8px; font-size: 18px; }
+#coachCard p { margin: 0 0 16px; line-height: 1.5; font-size: 15px; }
+.coach-dots { font-size: 12px; opacity: 0.6; }
+.coach-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.coach-right { display: flex; gap: 8px; }
+.coach-nav .btn { width: auto; padding: 8px 16px; }
+
+/* Mark the day: tag on the page */
+.day-tag {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  font-family: sans-serif;
+  font-size: 12px;
+  color: #fff;
+  background: rgba(37, 99, 235, 0.9);
+  padding: 3px 9px;
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Word notes: beside the page, not on the text */
+.sidenote {
+  position: absolute;
+  width: 230px;
+  box-sizing: border-box;
+  font-family: system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #1f2937;
+  background: #fef3c7;
+  border-left: 3px solid #f59e0b;
+  padding: 6px 9px;
+  border-radius: 4px;
+  z-index: 4;
+}
+.sidenote strong { display: block; margin-bottom: 2px; }
+@media (max-width: 1100px) { .sidenote { display: none; } }
+.listen-here { width: 100%; margin-top: 10px; padding: 10px; }
+
+/* The page's Listen button now lives in the word popup */
+#listenBtn { display: none !important; }
+/* Tour sits above the popup and settings sheet */
+#coachSpot { z-index: 70 !important; }
+#coachCard { z-index: 71 !important; }
+
+/* Your notes */
+.note-input {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  resize: vertical;
+}
+.note-save { width: 100%; margin-top: 8px; padding: 10px; }
+
+/* Guided tour: one bar at the top, one pulsing button */
+#tourBar {
+  position: fixed;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(94vw, 520px);
+  box-sizing: border-box;
+  padding: 14px 16px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid #f59e0b;
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  z-index: 90;
+}
+.tour-top { font-size: 12px; opacity: 0.7; margin-bottom: 4px; }
+.tour-text { font-size: 15px; line-height: 1.5; margin-bottom: 12px; }
+.tour-nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.tour-right { display: flex; gap: 8px; }
+.tour-nav .btn { width: auto; padding: 8px 14px; }
+.tour-pulse {
+  outline: 3px solid #f59e0b !important;
+  outline-offset: 3px;
+  animation: tourPulse 1.2s ease-in-out infinite;
+}
+@keyframes tourPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); }
+  50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+}
+
+/* While the tour runs, the popup sits below the tour bar so nothing is hidden */
+body.tour-on .modal { align-items: flex-end; }
+body.tour-on .sheet { max-height: calc(100vh - 230px); margin-bottom: 0; }
+
+/* Colours: orange = word mark, green = your note, blue = mark the day */
+.word-hit.noted { box-shadow: inset 0 -2px 0 #16a34a; }
+.sidenote-group {
+  position: absolute;
+  width: 230px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 4;
+}
+.sidenote-group .sidenote { position: relative; width: auto; }
+.sidenote.meaning { background: #ffedd5; border-left: 3px solid #f97316; color: #431407; }
+.sidenote.user-note { background: #dcfce7; border-left: 3px solid #16a34a; color: #14532d; }
+@media (max-width: 1100px) { .sidenote-group { display: none; } }
+
+.note-view {
+  margin-top: 6px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #dcfce7;
+  color: #14532d;
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+/* Word mark: small date above the underlined word */
+.word-hit .mark-tag {
+  position: absolute;
+  left: 0;
+  top: -1.2em;
+  font-family: sans-serif;
+  font-size: 10px;
+  line-height: 1;
+  white-space: nowrap;
+  color: #6d28d9;
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  pointer-events: none;
+}
+
+/* Mark the day: purple date above the tapped word */
+.word-hit .day-date { position: absolute; left: 0; top: -1.2em; font-size: 10px; font-family: sans-serif; font-weight: 600; color: #7c3aed; white-space: nowrap; pointer-events: none; }
+
+/* Tour examples */
+.tour-demo .demo-buttons { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 12px; }
+.tour-demo .demo-buttons .btn { cursor: default; }
+.tour-demo .demo-noteinput { flex: 1; min-width: 160px; border: 1px dashed #94a3b8; border-radius: 8px; padding: 8px 10px; color: #64748b; }
+.tour-demo .demo-result { margin-top: 8px; }
+.tour-demo .demo-sentence { position: relative; font-size: 16px; line-height: 2.2; padding-top: 14px; }
+.tour-demo .demo-word { display: inline-block; position: relative; }
+.tour-demo .demo-word.marked { box-shadow: inset 0 -2px 0 #f97316; }
+.tour-demo .demo-word.noted { box-shadow: inset 0 -2px 0 #16a34a; }
+.tour-demo .demo-word.dated::before { content: ""; }
+.tour-demo .demo-word .day-date-demo { position: absolute; left: 0; top: -1.3em; font-size: 10px; font-weight: 600; color: #7c3aed; white-space: nowrap; }
+.tour-demo .margin-box.static { position: relative; top: auto; left: auto; width: auto; margin: 8px 0 0; pointer-events: none; }
+.tour-demo .margin-box.meaning.static { background: #fff7ed; color: #7c2d12; border-left: 4px solid #f97316; }
+.tour-demo .margin-box.note.static { background: #f0fdf4; color: #14532d; border-left: 4px solid #16a34a; }
+.tour-demo .demo-caption { margin-top: 10px; font-size: 13px; opacity: 0.8; }
+
+/* Mark, note and saved lines: each one sits lower than the last, with a gap between them */
+.word-hit.noted { box-shadow: inset 0 -2px 0 #16a34a; }
+.word-hit.marked::before { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; border-bottom: 2px solid #f97316; pointer-events: none; }
+.word-hit.saved::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; border-bottom: 2px dotted #db2777; pointer-events: none; }
+.tour-demo .demo-word.marked { box-shadow: none; }
+.tour-demo .demo-word.marked::before { content: ""; position: absolute; left: 0; right: 0; bottom: -5px; border-bottom: 2px solid #f97316; }
+
+/* Margin boxes: meanings on the left, notes on the right */
+.margin-box {
+  position: absolute; box-sizing: border-box; padding: 10px 12px 11px; border-radius: 12px;
+  font-size: 13px; line-height: 1.45; pointer-events: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22); border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.margin-box .mlabel { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; margin-bottom: 4px; }
+.margin-box .mword { font-weight: 700; font-size: 14px; margin-bottom: 2px; }
+.margin-box .mtext { opacity: 0.95; }
+.margin-box.meaning { background: #fff7ed; color: #7c2d12; border-left: 4px solid #f97316; }
+.margin-box.meaning .mlabel { color: #c2410c; }
+.margin-box.note { background: #f0fdf4; color: #14532d; border-left: 4px solid #16a34a; }
+.margin-box.note .mlabel { color: #15803d; }
+@media (max-width: 1100px) { .margin-box { display: none; } }

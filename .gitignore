@@ -1,0 +1,6 @@
+.DS_Store
+node_modules/
+*.zip
+
+# Your own Supabase URL and key. Copy config.example.js to config.js instead.
+config.js

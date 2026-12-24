@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Readwell" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <title>Readwell</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand">Readwell</span>
+    <div class="actions">
+      <label class="btn" for="fileInput">Open</label>
+      <input id="fileInput" type="file" accept="application/pdf,.txt,.html,.htm" hidden />
+      <button id="pasteBtn" class="btn">Paste</button>
+      <button id="glossaryBtn" class="btn">Words</button>
+      <button id="themeBtn" class="btn" aria-label="Switch dark or light mode">Dark</button>
+      <button id="syncBtn" class="btn" aria-label="Sync">Sync</button>
+      <button id="settingsBtn" class="btn" aria-label="Reading settings">Aa</button>
+    </div>
+  </header>
+
+  <main id="reader">
+    <p class="empty">Open a PDF or paste text to start reading.</p>
+  </main>
+
+  <button id="listenBtn" class="listen" hidden>Listen</button>
+  <div id="pageBadge" class="badge" hidden></div>
+  <div id="focusBand" class="focus-band" hidden></div>
+
+  <!-- One modal for everything: word meanings, words, settings, paste -->
+  <div id="modal" class="modal" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="sheet-head">
+        <strong id="modalTitle"></strong>
+        <button id="modalClose" class="icon" aria-label="Close">&times;</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
