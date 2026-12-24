@@ -2,6 +2,10 @@
 
 A free reading app for people who lose focus in long books. Open a PDF or paste text, then tap any word to see its meaning in English and Urdu, save it, and listen to the page read aloud.
 
+**Try it here: [snazzy-fudge-6a07e7.netlify.app](https://snazzy-fudge-6a07e7.netlify.app/)**
+
+Nothing to install. On a phone you can add it to your home screen and it works offline.
+
 ## Features
 
 - Open PDFs and read them page by page, with no Prev/Next buttons. Just scroll.
@@ -16,19 +20,28 @@ A free reading app for people who lose focus in long books. Open a PDF or paste 
 - Installable on a phone (add to home screen) and works offline for the app itself.
 - Optional sync of reading position and saved words between devices (see below).
 
-## Run it
+## Deploy your own
 
-It is a static site. Any static host works.
+You can just use the link above. But if you want your own copy, to change it or to run your own sync, follow these steps. It is a static site, so any static host works and there is no build step.
 
-First make your own `config.js` from the example (it is not in this repo, so that nobody's keys are):
+### 1. Get the files
+
+```bash
+git clone https://github.com/MinalAnwar/readwell.git
+cd readwell
+```
+
+### 2. Make your `config.js`
 
 ```bash
 cp config.example.js config.js
 ```
 
-Leave it as it is for a reader on one device. For sync between devices, fill it in as described under *Device sync* below.
+`config.js` is not in this repo, so that nobody's keys are. Leave it empty for a reader on one device. For sync between devices, fill it in as described under *Device sync* below.
 
-**Locally:** serve the folder with any static server, for example:
+### 3. Check it locally
+
+Serve the folder with any static server, for example:
 
 ```bash
 npx serve .
@@ -38,7 +51,11 @@ python3 -m http.server 8080
 
 Then open the printed address. Opening `index.html` directly will not load the module files, so use a server.
 
-**Netlify Drop:** go to https://app.netlify.com/drop and drag the folder in. Deploy the `reader` folder itself, not a parent folder.
+### 4. Put it online
+
+**Netlify Drop** is the quickest: go to https://app.netlify.com/drop and drag the folder in. Drag the project folder itself, not a parent folder.
+
+**GitHub Pages** works too: push your copy, then open **Settings → Pages** and set the source to the `main` branch. Note that `config.js` is gitignored, so it will not be in your repo. For sync on Pages, either commit your own `config.js` (the publishable key is safe to publish) or use a host where you can upload it separately.
 
 ## Device sync (optional, set up your own Supabase)
 
